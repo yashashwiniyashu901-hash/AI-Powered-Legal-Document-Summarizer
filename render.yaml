@@ -1,0 +1,32 @@
+services:
+  - type: web
+    name: legalbrief-api
+    runtime: node
+    rootDir: backend
+    plan: free
+    buildCommand: npm install && npx prisma generate
+    startCommand: npx prisma migrate deploy && node src/server.js
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: legalbrief-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: FILE_ENCRYPTION_KEY
+        generateValue: true
+      - key: CLIENT_URL
+        sync: false # set to your frontend URL after first deploy
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: OPENAI_MODEL
+        value: gpt-4o-mini
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+
+databases:
+  - name: legalbrief-db
+    plan: free
